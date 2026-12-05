@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des tâches</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+    <div class="container">
+
+        <h1>Gestionnaire de tâches</h1>
+        <p class="subtitle">Organisez votre travail simplement</p>
+
+        {% with messages = get_flashed_messages() %}
+            {% if messages %}
+                {% for message in messages %}
+                    <p class="message">{{ message }}</p>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <form action="/" method="POST" class="add-form">
+            <input type="text" name="title"
+                   placeholder="Ajouter une nouvelle tâche..."
+                   maxlength="200" required>
+            <button type="submit">Ajouter</button>
+        </form>
+
+        <h2>Mes tâches</h2>
+
+        {% if tasks %}
+            {% for task in tasks %}
+
+                <div class="task">
+
+                    <form action="/tasks/{{ task.id }}/toggle"
+                          method="POST">
+                        <button class="toggle" type="submit">
+                            {% if task.completed %}
+                                Annuler
+                            {% else %}
+                                Terminer
+                            {% endif %}
+                        </button>
+                    </form>
+
+                    <form action="/tasks/{{ task.id }}/edit"
+                          method="POST" class="edit-form">
+                        <input type="text" name="title"
+                               value="{{ task.title }}"
+                               maxlength="200" required>
+                        <button type="submit" class="edit">
+                            Modifier
+                        </button>
+                    </form>
+
+                    <span class="{% if task.completed %}done{% endif %}">
+                        {% if task.completed %}Terminée{% else %}En cours{% endif %}
+                    </span>
+
+                    <form action="/tasks/{{ task.id }}/delete"
+                          method="POST">
+                        <button type="submit" class="delete">
+                            Supprimer
+                        </button>
+                    </form>
+
+                </div>
+
+            {% endfor %}
+        {% else %}
+            <p class="empty">Aucune tâche pour le moment.</p>
+        {% endif %}
+
+        <footer>
+            Application Flask + PostgreSQL + Docker Compose
+        </footer>
+
+    </div>
+
+</body>
+</html>
+
